@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+wall_dir="$HOME/Pictures/Wallpapers"
+
+selection=$(
+    find "$wall_dir" -type f \
+    \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) |
+    while read -r file; do
+        printf "%s\t%s\n" "$(basename "$file")" "$file"
+    done |
+    column -t |
+    rofi -dmenu -i -p "󰉏 Wallpaper"
+)
+
+[ -z "$selection" ] && exit
+
+wall=$(echo "$selection" | awk '{print $NF}')
+
+setwall "$wall"

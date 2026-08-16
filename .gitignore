@@ -1,0 +1,5 @@
+*.broken
+*.corrupted
+*.bak
+*.backup
+.DS_Store
