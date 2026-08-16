@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+
+set -e
+
+wall="$1"
+
+if [ -z "$wall" ]; then
+    echo "Usage: setwall <wallpaper>"
+    exit 1
+fi
+
+wall="$(realpath "$wall")"
+
+if [ ! -f "$wall" ]; then
+    echo "Wallpaper not found:"
+    echo "$wall"
+    exit 1
+fi
+
+echo "Setting wallpaper: $(basename "$wall")"
+
+# Remember current wallpaper
+mkdir -p ~/.cache
+echo "$wall" > ~/.cache/current_wallpaper
+
+# Rewrite hyprpaper config
+cat > ~/.config/hypr/hyprpaper.conf <<EOF
+splash = false
+ipc = true
+
+wallpaper {
+    monitor =
+    path = $wall
+    fit_mode = cover
+}
+EOF
+
+# Restart hyprpaper
+pkill hyprpaper 2>/dev/null || true
+hyprpaper >/dev/null 2>&1 &
+sleep 0.5
+
+# Generate Material You colors
+matugen image "$wall"
+
+# Reload Waybar
+pkill waybar 2>/dev/null || true
+waybar >/dev/null 2>&1 &
+
+# Reload Kitty colors
+kitty @ load-config >/dev/null 2>&1 || true
+
+# Reload Hyprland config (optional but useful)
+hyprctl reload >/dev/null 2>&1 || true
+
+# Desktop notification
+notify-send "Wallpaper Changed" "$(basename "$wall")"
+
+echo "Done."
